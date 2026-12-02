@@ -1,0 +1,18 @@
+
+{
+  "name": "Recrutement Métallos",
+  "short_name": "Métallos",
+  "start_url": "/mitch/",
+  "scope": "/mitch/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "icon.png.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}
