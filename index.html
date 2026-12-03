@@ -139,28 +139,33 @@
 
       body.printing-track .track-sheet {
         display: flex !important;
-        width: 7.9in !important;
-        height: 10.2in !important;
-        max-width: 100% !important;
+        aspect-ratio: auto !important;
+        width: 7.8in !important;
+        height: 9.9in !important;
+        max-height: 9.9in !important;
+        min-height: 0 !important;
         margin: 0 auto !important;
-        padding: 0.35in !important;
+        padding: 0.25in !important;
         box-sizing: border-box !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
-        overflow: hidden !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
 
       body.printing-track #track-page-recto {
-        page-break-after: always !important;
         break-after: page !important;
+        page-break-after: always !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
       }
 
       body.printing-track #track-page-verso {
-        page-break-after: avoid !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
         break-after: avoid !important;
+        page-break-after: avoid !important;
       }
     }
   </style>
