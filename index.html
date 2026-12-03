@@ -423,7 +423,7 @@
       </div>
     </section>
 
-    <!-- SECTION B : RÉCLAMATIONS (PER DIEM 80$ / 46$ & KM 0,73$ / 0,67$) -->
+    <!-- SECTION B : RÉCLAMATIONS (PER DIEM 80$ / 46$ / 12$ & KM 0,73$ / 0,67$) -->
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 print-flat space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
@@ -452,10 +452,10 @@
           </div>
         </div>
 
-        <!-- Boutons Per Diem : 80 $ / 46 $ / Aucun (0 $) -->
+        <!-- Boutons Per Diem : 80 $ / 46 $ / 12 $ / Aucun (0 $) -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Choix du Per Diem</label>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button type="button" data-perdiem="80" class="perdiem-choice-btn py-2.5 px-2 rounded-xl border-2 border-[#0055A5] bg-[#0055A5] text-white font-extrabold text-sm shadow-xs text-center transition">
               80,00 $
               <span class="block text-[10px] font-medium opacity-90">Complet</span>
@@ -463,6 +463,10 @@
             <button type="button" data-perdiem="46" class="perdiem-choice-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-sm text-center transition">
               46,00 $
               <span class="block text-[10px] font-medium text-slate-400">Partiel</span>
+            </button>
+            <button type="button" data-perdiem="12" class="perdiem-choice-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-sm text-center transition">
+              12,00 $
+              <span class="block text-[10px] font-medium text-slate-400">Repas / Court</span>
             </button>
             <button type="button" data-perdiem="0" class="perdiem-choice-btn py-2.5 px-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-extrabold text-sm text-center transition">
               Aucun (0 $)
@@ -1830,7 +1834,7 @@
           clmTbody.innerHTML = `
             <tr>
               <td colspan="5" class="py-6 text-center text-xs text-slate-400">
-                Aucune journée ajoutée.<br/>Choisis ton per diem (80 $ ou 46 $) et tes km ci-dessus.
+                Aucune journée ajoutée.<br/>Choisis ton per diem (80 $, 46 $ ou 12 $) et tes km ci-dessus.
               </td>
             </tr>
           `;
