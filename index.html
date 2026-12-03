@@ -99,6 +99,7 @@
 
     @media print {
       .no-print { display: none !important; }
+      #lock-screen { display: none !important; }
       body { background: #FFFFFF !important; padding: 0 !important; margin: 0 !important; }
       .print-flat { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
 
@@ -151,6 +152,68 @@
 <body class="pb-20">
 
   <!-- =====================================================================
+       ÉCRAN DE VERROUILLAGE PAR NIP (CODE : 1974)
+  ====================================================================== -->
+  <div id="lock-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-[#0055A5] via-[#003B73] to-slate-900 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-5">
+      <!-- Logo SVG Officiel Syndicat des Métallos -->
+      <div class="w-20 h-20 mx-auto rounded-full bg-white p-1 shadow-md border border-slate-200 flex items-center justify-center">
+        <svg viewBox="0 0 220 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Syndicat des Métallos">
+          <defs>
+            <clipPath id="lockLeftHalf"><rect x="0" y="0" width="110" height="220" /></clipPath>
+            <clipPath id="lockRightHalf"><rect x="110" y="0" width="110" height="220" /></clipPath>
+            <path id="lockSyndicatArc" d="M 112 22 A 86 86 0 0 1 196 105" />
+          </defs>
+          <circle cx="110" cy="110" r="104" fill="#FFFFFF" stroke="#0055A5" stroke-width="6" />
+          <circle cx="110" cy="110" r="102" fill="#0055A5" clip-path="url(#lockRightHalf)" />
+          <g fill="#0055A5" transform="translate(66, 30) scale(0.88)">
+            <path d="M 0 0 C 8 15 16 26 16 38 C 16 48 8 53 4 56 L 8 64 L -8 64 L -4 56 C -8 53 -16 48 -16 38 C -16 26 -8 15 0 0 Z" />
+            <path d="M -12 40 C -26 30 -38 38 -33 51 C -30 59 -17 59 -10 59 C -15 53 -16 46 -12 40 Z" />
+            <path d="M 12 40 C 26 30 38 38 33 51 C 30 59 17 59 10 59 C 15 53 16 46 12 40 Z" />
+            <rect x="-18" y="61" width="36" height="5" rx="2.5" />
+            <path d="M -9 68 L 9 68 L 13 77 L 0 73 L -13 77 Z" />
+          </g>
+          <text fill="#FFFFFF" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="18.5" letter-spacing="1.2">
+            <textPath href="#lockSyndicatArc" startOffset="4%">SYNDICAT</textPath>
+          </text>
+          <text x="128" y="96" fill="#FFFFFF" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="14" text-anchor="middle">des</text>
+          <text x="110" y="125" fill="#0055A5" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="38" letter-spacing="-1" text-anchor="middle" clip-path="url(#lockLeftHalf)">métallos</text>
+          <text x="110" y="125" fill="#FFFFFF" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="38" letter-spacing="-1" text-anchor="middle" clip-path="url(#lockRightHalf)">métallos</text>
+          <g fill="#FFFFFF" transform="translate(154, 148)">
+            <circle cx="0" cy="0" r="10.5" />
+            <path d="M 0 13 L -22 35 L -9 35 L -9 54 L 9 54 L 9 35 L 22 35 Z" />
+          </g>
+        </svg>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-metallos">Accès réservé • District 5</div>
+        <h2 class="text-xl font-black text-slate-900 mt-0.5">Recrutement Métallos</h2>
+        <p class="text-xs text-slate-500 mt-1">Entre le code d'accès à 4 chiffres pour ouvrir l'application</p>
+      </div>
+
+      <form id="lock-form" class="space-y-3">
+        <input
+          type="password"
+          id="lock-pin-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="8"
+          autocomplete="off"
+          placeholder="••••"
+          class="w-full text-center tracking-[0.45em] text-2xl font-black bg-slate-50 border-2 border-slate-300 focus:border-[#0055A5] focus:bg-white rounded-2xl py-3.5 px-4 text-slate-900 focus:outline-none"
+        />
+        <div id="lock-error-msg" class="hidden text-xs font-extrabold text-red-600">
+          Code incorrect. Réessaie.
+        </div>
+        <button type="submit" class="w-full bg-metallos hover:bg-metallos-dark active:scale-[0.99] text-white font-extrabold text-sm py-3.5 px-4 rounded-2xl shadow-md transition">
+          🔓 Déverrouiller l'application
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        EN-TÊTE OFFICIEL SYNDICAT DES MÉTALLOS & NAVIGATION 6 ONGLETS
   ====================================================================== -->
   <header class="bg-metallos text-white sticky top-0 z-30 shadow-md">
@@ -201,11 +264,16 @@
         </div>
       </div>
 
-      <!-- Bouton Installer / Télécharger -->
-      <button type="button" id="btn-open-install" class="no-print shrink-0 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/25 flex items-center gap-1.5 transition">
-        <span>⬇️</span>
-        <span>Installer</span>
-      </button>
+      <!-- Boutons Verrouiller & Installer -->
+      <div class="no-print shrink-0 flex items-center gap-1.5">
+        <button type="button" id="btn-lock-app" title="Verrouiller l'application" class="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs font-bold p-2 rounded-xl border border-white/25 transition">
+          🔒
+        </button>
+        <button type="button" id="btn-open-install" class="bg-white/15 hover:bg-white/25 active:bg-white/30 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/25 flex items-center gap-1.5 transition">
+          <span>⬇️</span>
+          <span>Installer</span>
+        </button>
+      </div>
     </div>
 
     <!-- Barre de navigation des 6 onglets -->
@@ -1393,6 +1461,8 @@
       'use strict';
 
       const STORAGE_KEY = 'recrutement_metallos_v2';
+      const LOCK_STORAGE_KEY = 'recrutement_metallos_unlocked_1974';
+      const APP_PIN = '1974';
 
       function createDefaultState() {
         const today = new Date().toISOString().split('T')[0];
@@ -1509,6 +1579,56 @@
         box.classList.remove('opacity-0');
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2800);
+      }
+
+      // =======================================================================
+      // GESTION DU VERROUILLAGE PAR NIP (1974)
+      // =======================================================================
+      function setupLockScreen() {
+        const lockScreen = $('lock-screen');
+        const lockForm = $('lock-form');
+        const pinInput = $('lock-pin-input');
+        const errMsg = $('lock-error-msg');
+        if (!lockScreen || !lockForm || !pinInput) return;
+
+        let isUnlocked = false;
+        try {
+          isUnlocked = localStorage.getItem(LOCK_STORAGE_KEY) === '1';
+        } catch (e) {}
+
+        if (isUnlocked) {
+          lockScreen.classList.add('hidden');
+        } else {
+          lockScreen.classList.remove('hidden');
+          setTimeout(() => pinInput.focus(), 120);
+        }
+
+        lockForm.addEventListener('submit', e => {
+          e.preventDefault();
+          if (pinInput.value.trim() === APP_PIN) {
+            try {
+              localStorage.setItem(LOCK_STORAGE_KEY, '1');
+            } catch (err) {}
+            pinInput.value = '';
+            errMsg.classList.add('hidden');
+            lockScreen.classList.add('hidden');
+            showToast('Application déverrouillée', '🔓');
+          } else {
+            errMsg.classList.remove('hidden');
+            pinInput.value = '';
+            pinInput.focus();
+          }
+        });
+
+        $('btn-lock-app')?.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(LOCK_STORAGE_KEY);
+          } catch (err) {}
+          pinInput.value = '';
+          errMsg.classList.add('hidden');
+          lockScreen.classList.remove('hidden');
+          setTimeout(() => pinInput.focus(), 80);
+        });
       }
 
       function loadState() {
@@ -2312,18 +2432,14 @@
           return;
         }
 
-        // Calcul de la durée totale en jours et en mois
         const msPerDay = 24 * 60 * 60 * 1000;
         const totalDays = Math.round((dEnd - dStart) / msPerDay);
         const durationMonths = ((dEnd.getFullYear() - dStart.getFullYear()) * 12) + (dEnd.getMonth() - dStart.getMonth()) + ((dEnd.getDate() - dStart.getDate()) / 30.4375);
         const isMoreThan3Years = durationMonths > 36.1;
 
-        // Art. 22 Code du travail du Québec :
-        // Période finale : du 90e au 60e jour précédant l'expiration
         const finalOpenStart = addDays(dEnd, -90);
         const finalOpenEnd = addDays(dEnd, -60);
 
-        // Si convention > 3 ans (art. 22 e) : période intermédiaire du 180e au 150e jour précédant l'expiration de la 3e année (et chaque année subséquente)
         let midWindowHtml = '';
         let inMidWindow = false;
         if (isMoreThan3Years) {
@@ -2886,6 +3002,7 @@
       }
 
       function initApp() {
+        setupLockScreen();
         setupPWA();
         loadState();
         const today = new Date().toISOString().split('T')[0];
