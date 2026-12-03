@@ -100,7 +100,12 @@
     @media print {
       .no-print { display: none !important; }
       #lock-screen { display: none !important; }
-      body { background: #FFFFFF !important; padding: 0 !important; margin: 0 !important; }
+      html, body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+      }
       .print-flat { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
 
       /* Mode impression dédié Feuille de route */
@@ -128,16 +133,22 @@
 
       body.printing-track #track-sheets-wrapper {
         display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
 
       body.printing-track .track-sheet {
         display: flex !important;
-        width: 8in !important;
-        height: 10.5in !important;
+        width: 7.9in !important;
+        height: 10.2in !important;
         max-width: 100% !important;
         margin: 0 auto !important;
+        padding: 0.35in !important;
+        box-sizing: border-box !important;
         box-shadow: none !important;
         border: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -145,6 +156,11 @@
       body.printing-track #track-page-recto {
         page-break-after: always !important;
         break-after: page !important;
+      }
+
+      body.printing-track #track-page-verso {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
       }
     }
   </style>
@@ -229,7 +245,6 @@
             </defs>
             <circle cx="110" cy="110" r="104" fill="#FFFFFF" stroke="#0055A5" stroke-width="6" />
             <circle cx="110" cy="110" r="102" fill="#0055A5" clip-path="url(#hdrRightHalf)" />
-            <!-- Fleur de lys bleue sur la moitié blanche gauche -->
             <g fill="#0055A5" transform="translate(66, 30) scale(0.88)">
               <path d="M 0 0 C 8 15 16 26 16 38 C 16 48 8 53 4 56 L 8 64 L -8 64 L -4 56 C -8 53 -16 48 -16 38 C -16 26 -8 15 0 0 Z" />
               <path d="M -12 40 C -26 30 -38 38 -33 51 C -30 59 -17 59 -10 59 C -15 53 -16 46 -12 40 Z" />
@@ -237,16 +252,12 @@
               <rect x="-18" y="61" width="36" height="5" rx="2.5" />
               <path d="M -9 68 L 9 68 L 13 77 L 0 73 L -13 77 Z" />
             </g>
-            <!-- Texte courbé SYNDICAT -->
             <text fill="#FFFFFF" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="18.5" letter-spacing="1.2">
               <textPath href="#hdrSyndicatArc" startOffset="4%">SYNDICAT</textPath>
             </text>
-            <!-- Mot "des" -->
             <text x="128" y="96" fill="#FFFFFF" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="14" text-anchor="middle">des</text>
-            <!-- Mot "métallos" traversant le centre -->
             <text x="110" y="125" fill="#0055A5" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="38" letter-spacing="-1" text-anchor="middle" clip-path="url(#hdrLeftHalf)">métallos</text>
             <text x="110" y="125" fill="#FFFFFF" font-family="Arial Black, Inter, sans-serif" font-weight="900" font-size="38" letter-spacing="-1" text-anchor="middle" clip-path="url(#hdrRightHalf)">métallos</text>
-            <!-- Pictogramme blanc en bas à droite -->
             <g fill="#FFFFFF" transform="translate(154, 148)">
               <circle cx="0" cy="0" r="10.5" />
               <path d="M 0 13 L -22 35 L -9 35 L -9 54 L 9 54 L 9 35 L 22 35 Z" />
@@ -378,7 +389,7 @@
         <div>
           <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-red-100 text-red-600 flex items-center justify-center text-sm">🧾</span>
-1. Dépenses &amp; Factures
+            1. Dépenses &amp; Factures
           </h3>
           <p class="text-xs text-slate-500 mt-0.5">Lecture photo automatique sans stockage d'image • Addition cumulée</p>
         </div>
@@ -429,7 +440,7 @@
         <div>
           <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
             <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">💵</span>
-2. Réclamation (Per Diem &amp; Km)
+            2. Réclamation (Per Diem &amp; Km)
           </h3>
           <p class="text-xs text-slate-500 mt-0.5">Sélectionne ton per diem et ton taux kilométrique par journée</p>
         </div>
@@ -1361,6 +1372,11 @@
         <span id="expense-ocr-text">Lecture automatique de la facture... (photo jetée après lecture)</span>
       </div>
 
+      <!-- Aperçu temporaire de la facture pendant la saisie (jamais sauvegardé) -->
+      <div id="expense-preview-box" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-h-40 flex items-center justify-center">
+        <img id="expense-preview-img" src="" alt="Aperçu temporaire du reçu" class="max-h-40 w-auto object-contain" />
+      </div>
+
       <div>
         <label for="exp-amount" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1">
           Montant de la facture ($) *
@@ -1924,7 +1940,7 @@
         reader.onload = function (ev) {
           const img = new Image();
           img.onload = function () {
-            const maxW = 900;
+            const maxW = 1100;
             let w = img.width;
             let h = img.height;
             if (w > maxW) {
@@ -1937,16 +1953,46 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
 
-            const tempDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            // Aperçu temporaire pendant la saisie (jamais sauvegardé)
+            const previewUrl = canvas.toDataURL('image/jpeg', 0.75);
+            const previewBox = $('expense-preview-box');
+            const previewImg = $('expense-preview-img');
+            if (previewBox && previewImg) {
+              previewImg.src = previewUrl;
+              previewBox.classList.remove('hidden');
+            }
+
+            // Prétraitement noir & blanc haute lisibilité pour Tesseract
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const contrasted = gray > 145 ? 255 : (gray < 95 ? 0 : gray);
+              d[i] = contrasted;
+              d[i + 1] = contrasted;
+              d[i + 2] = contrasted;
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            const ocrDataUrl = canvas.toDataURL('image/jpeg', 0.85);
             img.src = '';
             canvas.width = 0;
             canvas.height = 0;
 
-            runTemporaryOCR(tempDataUrl);
+            runTemporaryOCR(ocrDataUrl);
           };
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
+      }
+
+      async function waitForTesseract(maxWaitMs = 6000) {
+        const start = Date.now();
+        while (typeof window.Tesseract === 'undefined') {
+          if (Date.now() - start > maxWaitMs) return false;
+          await new Promise(r => setTimeout(r, 200));
+        }
+        return true;
       }
 
       async function runTemporaryOCR(tempDataUrl) {
@@ -1959,42 +2005,44 @@
         if (!banner || !statusText) return;
         banner.classList.remove('hidden');
 
-        if (typeof window.Tesseract === 'undefined') {
-          statusText.textContent = 'Entre le montant lu sur la facture (photo non enregistrée).';
+        const ready = await waitForTesseract();
+        if (!ready) {
+          statusText.textContent = 'Entre le montant lu sur la facture ci-dessus (photo non enregistrée).';
           tempDataUrl = null;
           return;
         }
 
         try {
-          statusText.textContent = 'Lecture du montant en cours... (photo non enregistrée)';
+          statusText.textContent = 'Lecture automatique du montant en cours...';
           const res = await window.Tesseract.recognize(tempDataUrl, 'fra+eng');
           const txt = (res && res.data && res.data.text) || '';
           const lower = txt.toLowerCase();
 
-          if (/essence|diesel|gas|litre|shell|ultramar|esso|petro|irving|couche-tard/.test(lower)) {
+          if (/essence|diesel|gas|litre|shell|ultramar|esso|petro|irving|couche-tard|harnois|sonic/.test(lower)) {
             catSelect.value = 'Essence';
-          } else if (/hotel|hôtel|motel|auberge|inn|suites/.test(lower)) {
+          } else if (/hotel|hôtel|motel|auberge|inn|suites|comfort|quality|days/.test(lower)) {
             catSelect.value = 'Hôtel';
-          } else if (/resto|restaurant|cafe|café|bistro|tim hortons|mcdonald|subway|pizza/.test(lower)) {
+          } else if (/resto|restaurant|cafe|café|bistro|tim hortons|mcdonald|subway|pizza|st-hubert|benny|normandin/.test(lower)) {
             catSelect.value = 'Restaurant / Repas';
           } else if (/stationnement|parking|traversier|ferry/.test(lower)) {
             catSelect.value = 'Stationnement / Traversier';
           }
 
-          const matches = txt.match(/(\d{1,4}[.,]\d{2})/g);
+          // Extraire tous les montants décimaux et prendre le plus élevé
+          const matches = txt.match(/(\d{1,4}\s*[.,]\s*\d{2})/g);
           if (matches && matches.length > 0 && !amountInput.value) {
             const nums = matches
-              .map(m => parseFloat(m.replace(',', '.')))
+              .map(m => parseFloat(m.replace(/\s+/g, '').replace(',', '.')))
               .filter(n => !isNaN(n) && n > 0 && n < 5000);
             if (nums.length > 0) {
               const best = Math.max(...nums);
               amountInput.value = best.toFixed(2);
-              statusText.textContent = `Montant détecté : ${best.toFixed(2)} $ — photo jetée, aucune image gardée.`;
+              statusText.textContent = `Montant le plus élevé détecté : ${best.toFixed(2)} $ (modifiable) — photo non sauvegardée.`;
             } else {
-              statusText.textContent = 'Montant non détecté clairement : saisis-le ci-dessous (photo jetée).';
+              statusText.textContent = 'Montant non détecté : saisis-le ci-dessous (photo non sauvegardée).';
             }
           } else {
-            statusText.textContent = 'Entre le montant lu sur la facture (photo jetée, aucune image gardée).';
+            statusText.textContent = 'Montant non détecté : saisis-le ci-dessous (photo non sauvegardée).';
           }
 
           if (!descInput.value) {
@@ -2005,10 +2053,17 @@
             if (firstLine) descInput.value = firstLine;
           }
         } catch (err) {
-          statusText.textContent = 'Entre le montant lu sur la facture (photo jetée, aucune image gardée).';
+          statusText.textContent = 'Entre le montant lu sur la facture (photo non sauvegardée).';
         } finally {
           tempDataUrl = null;
         }
+      }
+
+      function clearExpensePreview() {
+        const previewBox = $('expense-preview-box');
+        const previewImg = $('expense-preview-img');
+        if (previewImg) previewImg.src = '';
+        if (previewBox) previewBox.classList.add('hidden');
       }
 
       function openExpenseModal(fromPhoto) {
@@ -2016,6 +2071,7 @@
         $('exp-date').value = today;
         $('exp-amount').value = '';
         $('exp-desc').value = '';
+        clearExpensePreview();
 
         const banner = $('expense-ocr-banner');
         if (fromPhoto && banner) {
@@ -2046,6 +2102,7 @@
         });
 
         saveState();
+        clearExpensePreview();
         $('modal-expense').classList.add('hidden');
         renderTabDepenses();
         showToast('Dépense ajoutée : ' + formatMoney(val), '🧾');
@@ -2627,7 +2684,10 @@
           }
         });
         $('btn-manual-receipt')?.addEventListener('click', () => openExpenseModal(false));
-        $('btn-close-expense-modal')?.addEventListener('click', () => $('modal-expense').classList.add('hidden'));
+        $('btn-close-expense-modal')?.addEventListener('click', () => {
+          clearExpensePreview();
+          $('modal-expense').classList.add('hidden');
+        });
         $('btn-save-expense-next')?.addEventListener('click', () => saveExpenseEntry(true));
         $('btn-save-expense-done')?.addEventListener('click', () => saveExpenseEntry(false));
 
